@@ -1,0 +1,8 @@
+# Untrusted samples and all run output are local evidence, never committed.
+targets/*
+!targets/README.md
+work/*
+!work/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+runtime/*

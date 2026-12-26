@@ -1,0 +1,15 @@
+# Glibc-capable image for running untrusted targets under Podman (layer 3).
+# Host targets are typically glibc/ELF, so the lab image is Arch-based with
+# the same syscall/debug tools available on the host. Build (network needed
+# at build time only):
+#   podman build -t localhost/untrusted-lab:arch container/
+FROM docker.io/library/archlinux:latest
+
+# Install at build time only; runtime containers run with --network none.
+RUN pacman -Sy --noconfirm strace gdb file procps-ng iproute2 \
+    && pacman -Scc --noconfirm \
+    && useradd -m -u 10001 labuser
+
+USER labuser
+WORKDIR /work
+CMD ["/bin/bash"]

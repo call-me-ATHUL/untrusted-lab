@@ -1,0 +1,24 @@
+# Combined Go + Clang + Rust toolchain image (rootless Podman).
+# Build (network needed at build time only):
+#   podman build -t localhost/toolchain:combined -f container/Containerfile.toolchain container/
+# Runtime containers use --network none by default (see toolchain-run.sh).
+FROM docker.io/library/archlinux:latest
+
+RUN sed -i '1i Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch' /etc/pacman.d/mirrorlist \
+    && for i in 1 2 3; do \
+         pacman -Syu --noconfirm --needed --disable-download-timeout \
+           base-devel \
+           clang lld llvm clang-tools-extra \
+           go \
+           rust \
+           git pkgconf file \
+           gdb strace vim less which && break; \
+         echo "pacman attempt $i failed, retrying" >&2; sleep 5; \
+       done \
+    && command -v go clang rustc cargo gcc \
+    && pacman -Scc --noconfirm \
+    && useradd -m -u 10001 labuser
+
+USER labuser
+WORKDIR /work
+CMD ["/bin/bash"]
